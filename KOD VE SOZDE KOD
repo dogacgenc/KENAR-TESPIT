@@ -1,0 +1,228 @@
+SOZDE KOD:
+
+
+Görüntüyü gri tona çevir
+5x5 Gaussian filtresi uygula
+
+Prewitt X maskesini oluştur:
+-1  0  1
+-1  0  1
+-1  0  1
+
+Görüntü üzerinde maskeyi gezdir
+Çarpımları topla
+Mutlak değerini al
+Sonuç görüntüsünü kaydet
+
+
+Görüntüyü gri tona çevir
+Gaussian filtresi uygula
+
+Prewitt Y maskesini oluştur:
+-1 -1 -1
+ 0  0  0
+ 1  1  1
+
+Maskeyi görüntü üzerinde gezdir
+Çarpımları topla
+Mutlak değerini al
+Sonucu kaydet
+
+
+Görüntüyü gri tona çevir
+Gaussian filtresi uygula
+
+Sobel X ve Sobel Y maskelerini oluştur
+
+Her piksel için:
+    Gx hesapla
+    Gy hesapla
+    Gradyan büyüklüğünü hesapla:
+    G = karekök(Gx² + Gy²)
+
+Sonucu kaydet
+
+
+Aynı görüntüye Prewitt uygula
+Aynı görüntüye Sobel uygula
+İki sonucu karşılaştır
+
+Sobel daha güçlü ağırlıklandırma kullanır
+Prewitt daha basit bir filtredir
+
+
+
+Görüntüyü gri tona çevir
+Gaussian filtresi uygula
+3x3 Laplacian maskesini oluştur
+Maskeyi görüntü üzerinde gezdir
+Çarpımları topla
+Mutlak değerini al
+
+Sonucu kaydet
+
+
+Görüntüyü oku
+Gaussian bulanıklaştırma uygula
+
+7x7 LoG maskesi oluştur
+
+Maskeyi görüntü üzerinde gezdir
+
+Çarpımları topla
+Sonuç görüntüsünü oluştur
+Diğer filtrelerle karşılaştır
+
+
+
+Görüntüyü gri tona çevir
+OpenCV Canny fonksiyonunu uygula
+Başlangıç ve bitiş zamanını ölç
+Çalışma süresini hesapla
+Sonucu diğer kenar filtreleriyle karşılaştır
+
+Canny algoritmasının sırası
+1. Gaussian 5x5
+   Gürültüyü azaltır
+2. Sobel
+   Kenar büyüklüğünü ve yönünü hesaplar
+3. Non-Maximum Suppression (NMS)
+   Kenarları inceltir
+4. Hysteresis Thresholding
+   Güçlü ve zayıf kenarları belirler, gerçek kenarları korur
+
+
+
+1. Gaussian:
+   5x5 Gaussian filtresi uygula
+   Gürültüyü azalt
+
+2. Sobel:
+   Gx ve Gy hesapla
+   Gradyan büyüklüğünü ve açısını bul
+
+3. NMS:
+   Kenarları incelt
+   Maksimum olmayan pikselleri sil
+
+4. Hysteresis:
+   Güçlü ve zayıf eşik değerlerini belirle
+   Güçlü kenara bağlı zayıf kenarları koru
+   Diğer zayıf kenarları sil
+
+Sonuç görüntüsünü kaydet
+
+
+
+KOD:
+
+Mat gri = imread("resim.jpg", 0);
+Mat yumusak;
+GaussianBlur(gri, yumusak, Size(5,5), 1);
+
+int K[3][3] = {
+    {-1,0,1},
+    {-1,0,1},
+    {-1,0,1}
+};
+
+for(int i=1; i<gri.rows-1; i++)
+{
+    for(int j=1; j<gri.cols-1; j++)
+    {
+        int toplam = 0;
+
+  for(int x=-1; x<=1; x++)
+        {
+            for(int y=-1; y<=1; y++)
+            {
+                toplam +=
+                yumusak.at<uchar>(i+x,j+y)*K[x+1][y+1];
+            }
+        }
+      sonuc.at<uchar>(i,j) = abs(toplam);
+    }
+}
+
+int Kx[3][3] = {
+    {-1,0,1},
+    {-2,0,2},
+    {-1,0,1}
+};
+
+int Ky[3][3] = {
+    {-1,-2,-1},
+    {0,0,0},
+    {1,2,1}
+};
+
+int gx = 0, gy = 0;
+
+int kenar = sqrt(gx*gx + gy*gy);
+
+if(kenar > 255)
+    kenar = 255;
+
+sonuc.at<uchar>(i,j) = kenar;
+
+int K[3][3] = {
+    {0,1,0},
+    {1,-4,1},
+    {0,1,0}
+};
+
+for(int i=1; i<gri.rows-1; i++)
+{
+    for(int j=1; j<gri.cols-1; j++)
+    {
+        int toplam = 0;
+
+   for(int x=-1; x<=1; x++)
+        {
+            for(int y=-1; y<=1; y++)
+            {
+                toplam +=
+                yumusak.at<uchar>(i+x,j+y)*K[x+1][y+1];
+            }
+        }
+
+   sonuc.at<uchar>(i,j) = abs(toplam);
+    }
+}
+
+
+for(int i=3; i<gri.rows-3; i++)
+{
+    for(int j=3; j<gri.cols-3; j++)
+    {
+        int toplam = 0;
+
+   for(int x=-3; x<=3; x++)
+        {
+            for(int y=-3; y<=3; y++)
+            {
+                toplam +=
+                yumusak.at<uchar>(i+x,j+y)*K[x+3][y+3];
+            }
+        }
+     sonuc.at<uchar>(i,j) = min(255, abs(toplam));
+    }
+}
+
+
+int main()
+{
+    Mat img = imread("resim.jpg", 0);
+
+  Mat yumusak(img.size(), CV_8UC1);
+  Mat mag, angle;
+  Mat ince;
+  Mat sonuc;
+
+  gaussian(img, yumusak);
+    sobel(yumusak, mag, angle);
+    NMS(mag, angle, ince);
+    hysteresis(ince, sonuc);
+    imwrite("canny_sonuc.jpg", sonuc);
+    return 0;
+}
